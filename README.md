@@ -1,45 +1,39 @@
-Weather Prediction System for Australia
+# Rain tomorrow: Australian weather classification
 
-Overview
-This project focuses on building a machine learning model to predict whether it will rain tomorrow based on historical weather data from Australia. The goal is to analyze weather patterns and classify the target variable (RainTomorrow) as Yes or No.
+A Random Forest that predicts whether it will rain tomorrow from daily weather observations in Australia (the `weatherAUS` dataset).
 
-Dataset
-The dataset contains real weather observations collected from different locations in Australia. It includes features such as temperature, humidity, wind speed, rainfall, and atmospheric pressure.
+**Result on the held-out test set (28,439 rows): 85.4% accuracy. On the rain class itself: precision 0.76, recall 0.51, F1 0.61.**
 
-Project Steps
+That number needs context. Predicting "no rain" every single time scores 77.7% accuracy on the same split, so the model buys about 8 points of accuracy over the majority class, and it still misses roughly half of the days it rains.
 
-Data Preprocessing
+| Class | Precision | Recall | F1 | Test rows |
+|---|---|---|---|---|
+| No rain | 0.87 | 0.95 | 0.91 | 22,098 |
+| Rain | 0.76 | 0.51 | 0.61 | 6,341 |
 
-- Removed missing values in the target column
-- Handled missing data in features using imputation
-- Converted categorical variables into numerical format
-- Scaled numerical features for better model performance
+## What the notebook does
 
-Model Building
-A Random Forest classifier was used to train the model due to its ability to handle large datasets and capture complex relationships between features.
+1. Drop rows with a missing target, remove duplicates.
+2. Fill missing feature values with the most frequent value in each column.
+3. Label-encode the text columns, scale the numeric ones.
+4. 80/20 train/test split, then a `RandomForestClassifier` with 150 trees.
+5. Report accuracy, a classification report and a confusion matrix.
 
-Model Evaluation
-The model was evaluated using:
+## Known limitations
 
-- Accuracy score
-- Classification report
-- Confusion matrix
+- Imputation and encoding are fitted on the whole dataset before the split, so test information reaches training and the score is optimistic.
+- `Date` and `Location` are label-encoded, which gives both a numeric order they do not have.
+- Accuracy alone hides the class imbalance. The rain-class F1 of 0.61 is the number that matters here.
+- One split, no cross-validation, and no baseline in the original run.
 
-Results
-The model achieved good performance in predicting rainfall, showing that weather conditions like humidity and pressure play an important role in prediction.
+## What I would do next
 
-Tools Used
+- Move imputation and encoding into a `Pipeline` fitted on the training fold only.
+- One-hot encode `Location`, and turn `Date` into month and season features instead of encoding it.
+- Report precision, recall and F1 against the majority-class baseline, and try gradient boosting for comparison.
 
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Seaborn
+## Tools
 
-Conclusion
-This project helped in understanding how machine learning can be applied to real-world weather data for classification tasks. It also improved my skills in data preprocessing, model training, and evaluation.
+Python, pandas, NumPy, scikit-learn, Matplotlib, Seaborn.
 
-Note
-This project was done for learning purposes.
-
+This was a learning project, and the limitations above are the part I learned the most from.
